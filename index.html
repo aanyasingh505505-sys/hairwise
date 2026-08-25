@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HairWise</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0810;color:#fff;font-family:Arial,sans-serif}
+.app{max-width:900px;margin:auto;padding:24px 18px 100px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px}
+.logo{font-size:25px;font-weight:bold}.logo span{color:#d946ef}
+.badge{font-size:12px;color:#cdbbd2;border:1px solid #33253a;padding:8px 12px;border-radius:30px}
+.page{display:none}.page.active{display:block}
+h1{font-size:clamp(40px,8vw,70px);line-height:.98;margin:12px 0}
+h2{font-size:32px}.eyebrow{color:#df8ded;text-transform:uppercase;font-size:11px;letter-spacing:2px;font-weight:bold}
+p{color:#b8aabb;line-height:1.6}
+.hero{padding:25px 0 35px}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:15px;padding:14px 20px;font-weight:bold;color:#fff;background:linear-gradient(135deg,#d946ef,#8b5cf6);margin:5px;box-shadow:0 10px 30px #d946ef20}
+.btn.secondary{background:#18131d;border:1px solid #33253a;box-shadow:none}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#15101b;border:1px solid #2d2233;border-radius:20px;padding:20px;margin:12px 0}
+.card h3{margin-top:0}
+.option{display:block;width:100%;text-align:left;color:#fff;background:#15101b;border:1px solid #30243a;border-radius:15px;padding:16px;margin:9px 0}
+.option.selected{background:#d946ef18;border-color:#d946ef}
+.progress{height:8px;background:#211a27;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#d946ef)}
+.tags{display:flex;gap:7px;flex-wrap:wrap}
+.tag{padding:7px 10px;border-radius:20px;background:#211826;color:#dfcfe5;font-size:12px}
+.task{display:flex;gap:12px;align-items:center;padding:15px;border:1px solid #30243a;border-radius:15px;margin:8px 0;background:#15101b}
+.task.done{text-decoration:line-through;opacity:.5}
+.task input{width:18px;height:18px;accent-color:#d946ef}
+.stat{font-size:30px;font-weight:bold}
+.error{background:#401624;border:1px solid #82304c;color:#ff9eb7;padding:12px;border-radius:12px;margin:12px 0}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(650px,94%);background:#120e18ee;backdrop-filter:blur(15px);border:1px solid #33253a;border-radius:20px;padding:7px;display:grid;grid-template-columns:repeat(5,1fr);z-index:5}
+nav button{background:none;border:0;color:#9e91a6;padding:8px;font-size:11px}
+nav button.active{color:#fff;background:#ffffff0b;border-radius:13px}
+nav b{display:block;font-size:17px}
+.article{cursor:pointer}
+@media(max-width:650px){.cards{grid-template-columns:1fr}.app{padding:16px 14px 100px}}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+<div class="logo">Hair<span>Wise</span></div>
+<div class="badge">Educational • Personalised</div>
+</header>
+
+<section id="home" class="page active">
+<div class="hero">
+<div class="eyebrow">Hair care, made understandable</div>
+<h1>Hair confidence starts with habits you understand.</h1>
+<p>HairWise helps teenagers understand their hair, build realistic routines and learn the science behind everyday hair care.</p>
+<button class="btn" onclick="show('quiz');renderQuiz()">Start my hair quiz</button>
+<button class="btn secondary" onclick="show('science');renderScience()">Learn the basics</button>
+</div>
+
+<div class="cards">
+<div class="card"><h3>🧠 Understand</h3><p>Build a hair profile from your own answers.</p></div>
+<div class="card"><h3>🧴 Personalise</h3><p>Get a routine based on your priorities.</p></div>
+<div class="card"><h3>📚 Learn</h3><p>Explore simple hair-science explanations.</p></div>
+</div>
+</section>
+
+<section id="quiz" class="page">
+<div class="eyebrow">Hair quiz</div>
+<h2>Let's get to know your hair.</h2>
+<div class="progress"><span id="bar"></span></div>
+<p id="counter"></p>
+<div id="quizContent"></div>
+</section>
+
+<section id="results" class="page">
+<div class="eyebrow">Your results</div>
+<h2>Your Hair Profile</h2>
+<div id="resultsContent"></div>
+</section>
+
+<section id="routine" class="page">
+<div class="eyebrow">Your routine</div>
+<h2>Your personalised routine</h2>
+<div id="routineContent"></div>
+</section>
+
+<section id="science" class="page">
+<div id="scienceContent"></div>
+</section>
+
+<nav>
+<button onclick="show('home')" data-page="home"><b>⌂</b>Home</button>
+<button onclick="show('quiz');renderQuiz()" data-page="quiz"><b>✦</b>Quiz</button>
+<button onclick="show('results');renderResults()" data-page="results"><b>♡</b>Results</button>
+<button onclick="show('routine');renderRoutine()" data-page="routine"><b>✓</b>Routine</button>
+<button onclick="show('science');renderScience()" data-page="science"><b>i</b>Science</button>
+</nav>
+
+</div>
+
+<script>
+const questions=[
+["texture","What is your hair texture?",["Straight","Wavy","Curly","Coily","Not sure"],"single"],
+["concerns","What are your main hair concerns?",["Dryness","Frizz","Breakage","Split ends","Oiliness","Lack of definition","Tangling","Damage from heat"],"multi"],
+["wash","How often do you wash your hair?",["Daily","Every 2–3 days","2–3 times per week","Once a week","Less often","Not sure"],"single"],
+["conditioner","Do you regularly use conditioner?",["Yes","Sometimes","No","Not sure"],"single"],
+["heat","How often do you use heat styling?",["Never","Rarely","Sometimes","Often"],"single"],
+["chemical","How often do you use chemical treatments?",["None","Occasionally","Frequently","Not sure"],"single"],
+["detangle","How would you describe your detangling?",["Very gentle","Mostly gentle","Sometimes rough/rushed","Not sure"],"single"],
+["night","Do you protect your hair while sleeping?",["Usually","Sometimes","No","Not sure"],"single"],
+["goals","What are your main hair-care goals?",["Reduce breakage","Improve moisture","Reduce frizz","Improve definition","Build a healthier routine","Protect hair from damage","Improve consistency"],"multi"]
+];
+
+let data=JSON.parse(localStorage.getItem("hairwise")||'{"answers":{},"done":false,"tasks":{},"q":0}');
+let q=data.q||0;
+
+function save(){
+ data.q=q;
+ localStorage.setItem("hairwise",JSON.stringify(data));
+}
+
+function show(id){
+ if((id==="results"||id==="routine")&&!data.done){
+   id="quiz";
+   renderQuiz();
+ }
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
+ window.scrollTo(0,0);
+}
+
+function renderQuiz(){
+ const item=questions[q];
+ document.getElementById("counter").textContent=`Question ${q+1} of ${questions.length}`;
+ document.getElementById("bar").style.width=((q+1)/questions.length*100)+"%";
+
+ let answer=data.answers[item[0]];
+ let html=`<h2>${item[1]}</h2><p>${item[3]==="multi"?"Choose one or more.":"Choose one."}</p>`;
+
+ item[2].forEach(option=>{
+   let selected=item[3]==="multi"?(answer||[]).includes(option):answer===option;
+   html+=`<button class="option ${selected?"selected":""}" onclick="choose('${option.replace(/'/g,"\\'")}')">${option}</button>`;
+ });
+
+ html+=`<div id="error"></div>
+ <div style="margin-top:20px">
+ <button class="btn secondary" onclick="previous()" ${q===0?"disabled":""}>Back</button>
+ <button class="btn" onclick="next()">${q===questions.length-1?"Finish quiz":"Continue"}</button>
+ </div>`;
+
+ document.getElementById("quizContent").innerHTML=html;
+}
+
+function choose(value){
+ const item=questions[q];
+
+ if(item[3]==="multi"){
+   let arr=data.answers[item[0]]||[];
+   if(arr.includes(value)) arr=arr.filter(x=>x!==value);
+   else arr.push(value);
+   data.answers[item[0]]=arr;
+ }else{
+   data.answers[item[0]]=value;
+ }
+ save();
+ renderQuiz();
+}
+
+function next(){
+ const item=questions[q];
+ const answer=data.answers[item[0]];
+ const valid=item[3]==="multi" ? answer&&answer.length : answer;
+
+ if(!valid){
+   document.getElementById("error").innerHTML='<div class="error">Please answer this question before continuing 💗</div>';
+   return;
+ }
+
+ if(q<questions.length-1){
+   q++;
+   save();
+   renderQuiz();
+ }else{
+   data.done=true;
+   save();
+   renderResults();
+   show("results");
+ }
+}
+
+function previous(){
+ if(q>0){
+   q--;
+   save();
+   renderQuiz();
+ }
+}
+
+function tags(arr){
+ return (arr||[]).map(x=>`<span class="tag">${x}</span>`).join("");
+}
+
+function priorities(){
+ const a=data.answers;
+ const concerns=a.concerns||[];
+ const goals=a.goals||[];
+ let p=[];
+
+ if(concerns.includes("Dryness")||goals.includes("Improve moisture"))
+ p.push(["Moisture & conditioning","You selected dryness or a moisture-focused goal, so your routine places more emphasis on conditioning and moisture-supporting habits."]);
+
+ if(concerns.includes("Breakage")||goals.includes("Reduce breakage"))
+ p.push(["Gentle handling","You selected breakage reduction, so your routine prioritises gentle detangling and reducing unnecessary mechanical stress."]);
+
+ if(a.heat==="Often"||a.heat==="Sometimes"||goals.includes("Protect hair from damage"))
+ p.push(["Heat protection","You reported heat styling or a damage-protection goal, so your routine includes habits that reduce unnecessary heat exposure."]);
+
+ if(concerns.includes("Frizz")||goals.includes("Reduce frizz"))
+ p.push(["Frizz management","You selected frizz, so the routine emphasises conditioning, gentle handling and reducing unnecessary friction."]);
+
+ if(concerns.includes("Tangling"))
+ p.push(["Gentle detangling","You selected tangling, so careful detangling is included as a routine priority."]);
+
+ if(!p.length)
+ p.push(["Healthy consistency","Your routine focuses on simple, repeatable habits based on the answers you gave."]);
+
+ return p;
+}
+
+function renderResults(){
+ if(!data.done){
+   document.getElementById("resultsContent").innerHTML='<div class="card"><p>Complete the quiz first to unlock your personalised results.</p></div>';
+   return;
+ }
+
+ const a=data.answers;
+
+ document.getElementById("resultsContent").innerHTML=`
+ <div class="cards">
+ <div class="card"><h3>Hair texture</h3><p>${a.texture||"Not provided"}</p></div>
+ <div class="card"><h3>Heat use</h3><p>${a.heat||"Not provided"}</p></div>
+ <div class="card"><h3>Washing</h3><p>${a.wash||"Not provided"}</p></div>
+ </div>
+
+ <div class="card">
+ <h3>Main concerns</h3>
+ <div class="tags">${tags(a.concerns)}</div>
+ <h3>Goals</h3>
+ <div class="tags">${tags(a.goals)}</div>
+ </div>
+
+ <h2>Your personalised priorities</h2>
+ ${priorities().map(p=>`<div class="card"><h3>${p[0]}</h3><p>${p[1]}</p></div>`).join("")}
+
+ <button class="btn" onclick="show('routine');renderRoutine()">View my routine</button>
+ <button class="btn secondary" onclick="retake()">Retake quiz</button>
+ `;
+}
+
+function retake(){
+ data.done=false;
+ data.answers={};
+ q=0;
+ save();
+ show("quiz");
+ renderQuiz();
+}
+
+function routine(){
+ const a=data.answers;
+ const concerns=a.concerns||[];
+ const goals=a.goals||[];
+
+ let wash=[
+ ["clean","Gently cleanse your scalp and hair"],
+ ["condition","Condition your lengths and ends"],
+ ["dry","Dry gently and avoid unnecessary high heat"]
+ ];
+
+ if(concerns.includes("Dryness")||goals.includes("Improve moisture"))
+ wash.splice(2,0,["treatment","Use an optional conditioning treatment if it suits your hair"]);
+
+ let non=[
+ ["detangle","Detangle gently when needed"],
+ ["style","Refresh or style only as needed"]
+ ];
+
+ if(concerns.includes("Frizz")||goals.includes("Reduce frizz"))
+ non.push(["frizz","Use gentle styling and reduce unnecessary friction"]);
+
+ if(a.heat==="Often"||a.heat==="Sometimes")
+ non.push(["heat","Reduce unnecessary heat exposure and use heat protection when styling"]);
+
+ let night=[
+ ["sleep","Protect hair from unnecessary friction while sleeping"],
+ ["tight","Avoid unnecessarily tight hairstyles"]
+ ];
+
+ return [["Wash Day",wash],["Non-Wash Days",non],["Night Routine",night]];
+}
+
+function today(){
+ return new Date().toISOString().slice(0,10);
+}
+
+function renderRoutine(){
+ if(!data.done){
+  document.getElementById("routineContent").innerHTML='<div class="card"><p>Complete the Hair Quiz first to unlock your personalised routine.</p></div>';
+  return;
+ }
+
+ let html="<p>Check off what you actually complete today. Your progress is saved on this device.</p>";
+
+ routine().forEach(group=>{
+  html+=`<h2>${group[0]}</h2>`;
+  group[1].forEach(task=>{
+   let key=today()+"_"+task[0];
+   let done=!!data.tasks[key];
+
+   html+=`
+   <label class="task ${done?"done":""}">
+   <input type="checkbox" ${done?"checked":""} onchange="toggleTask('${task[0]}')">
+   <span>${task[1]}</span>
+   </label>`;
+  });
+ });
+
+ html+=`<div class="card">
+ <h3>Today's progress</h3>
+ <p>${completedToday()} routine steps completed.</p>
+ </div>`;
+
+ document.getElementById("routineContent").innerHTML=html;
+}
+
+function toggleTask(id){
+ let key=today()+"_"+id;
+ data.tasks[key]=!data.tasks[key];
+ save();
+ renderRoutine();
+}
+
+function completedToday(){
+ return routine().flatMap(x=>x[1]).filter(t=>data.tasks[today()+"_"+t[0]]).length;
+}
+
+const articles=[
+["Hair Structure","Hair is made mainly of keratin. The visible hair shaft has an outer cuticle that helps protect inner layers."],
+["Hair Porosity","Porosity describes how readily hair can take in and lose water. Simple home porosity tests are not precise scientific measurements."],
+["Moisture","Conditioning can improve slip, softness and manageability and may make detangling easier."],
+["Hair Damage","Heat, chemical processing, friction and repeated mechanical stress can affect the hair shaft."],
+["Breakage vs Hair Shedding","Shedding is the release of hairs from the growth cycle. Breakage happens when the hair shaft snaps. They are different processes."],
+["Split Ends","A split end is a damaged hair shaft that has separated at the end. Cosmetic products cannot permanently fuse a split end back together."],
+["Scalp & Hair Care","Basic scalp care includes gentle cleansing and avoiding unnecessary irritation. HairWise does not diagnose scalp conditions."],
+["Heat","Repeated high heat can weaken and damage the hair shaft. Lowering heat exposure can reduce unnecessary stress."],
+["Conditioning","Conditioners can reduce friction between hairs and improve detangling and manageability."],
+["Friction","Repeated rubbing from towels, clothing, pillows or rough handling can contribute to mechanical stress."],
+["Detangling","Detangling gently and patiently can reduce pulling and snapping."],
+["Healthy Habits","Healthy-looking hair is usually supported by consistent, realistic habits rather than one miracle product."]
+];
+
+function renderScience(){
+ document.getElementById("scienceContent").innerHTML=`
+ <div class="eyebrow">Hair science</div>
+ <h2>Learn the basics.</h2>
+ <p>Short, evidence-based explanations written to be easy to understand.</p>
+ <div class="cards">
+ ${articles.map((a,i)=>`
+ <article class="card article" onclick="article(${i})">
+ <h3>📖 ${a[0]}</h3>
+ <p>${a[1]}</p>
+ </article>`).join("")}
+ </div>`;
+}
+
+function article(i){
+ const a=articles[i];
+ document.getElementById("scienceContent").innerHTML=`
+ <button class="btn secondary" onclick="renderScience()">← Back</button>
+ <div class="eyebrow">Hair science</div>
+ <h2>${a[0]}</h2>
+ <div class="card"><p>${a[1]}</p></div>`;
+}
+
+renderQuiz();
+renderResults();
+renderRoutine();
+renderScience();
+</script>
+</body>
+</html>
